@@ -1,0 +1,97 @@
+###############################
+Refactoring annotation handling
+###############################
+
+As we write this, at the bottom we should keep track of what features we need to implement it, and how that implementation can be generalised to enable support for different formats (and different implementations) of annotation data.
+
+***********
+Assumptions
+***********
+
+That the behaviour of an annotation instance remain the same as in the current version.
+
+The ``add_annotation*()`` methods are deprecated, so ignore those examples in current docs!
+
+The new behaviour is that annotation instances will only be created on demand from the user. They will be stored in some form of database which will be accessible via an attribute on the Sequence and the alignment.
+
+**************************************
+Usage examples and design implications
+**************************************
+
+Loading data
+============
+
+Loading a Genbank file with a single sequence
+---------------------------------------------
+
+.. code-block:: python
+    
+    seq = load_seq(gb_seq_file_path)
+    seq.annotation_db
+    # AnnotationDb(num_records=50)
+
+Displays a representation of the bound annotations.
+
+As it's a Genbank file, the function automatically creates the db instance and binds it to the returned file.
+
+Loading a single sequence fasta file with an associated gff3 annotations file
+-----------------------------------------------------------------------------
+
+.. code-block:: python
+    
+    seq = load_seq(seq_file_path, annotation_path=annot_file_path)
+
+In this case, the user is declaring that the sequence file and annotation file are related. But what if the sequence name in the fasta file does not match any records in the gff3 file? If the name doesn't match,  but the user is confident then they can use the existing `label_to_name` argument of `load_seq()` to change the sequence name.
+
+.. code-block:: python
+    
+    seq = load_seq(seq_file_path, annotation_path=annot_file_path, label_to_name=lambda x: x.split()[0])
+
+Associating annotations with individual sequences in an existing alignment
+--------------------------------------------------------------------------
+
+When we know the sequence is "complete"
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. note::
+
+    By complete, I mean the annotations are guaranteed to lie within the sequence coordinates.
+
+We use the existing method, ``annotate_from_gff()`` although perhaps we generalise the latter to ``annotate_from()`` and add support for other formats.
+
+.. code-block:: python
+
+    aln = <loaded / created the alignment>
+    aln.annotate_from_gff(gff_file_path, seq_name="seq1")
+
+Question: Should the ``annotation_db`` be on the Alignment, or the sequence? If the former, then calling it again means this single db should be passed to the function that loads annotations.
+
+
+When we know the sequence is "incomplete"
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+What do we need to know for this to work? (offset? which means we need the sequence to be a contiguous subset)
+
+How hard is it for a user to get that?
+
+Associating annotations with individual sequences on loading alignment
+----------------------------------------------------------------------
+
+We don't do it. A user achieves this via the above.
+
+Questions
+---------
+
+If we load an alignment, and > 1 sequence has an annotation data base, where does this data get stored? On each individual sequence, or on the alignment multiple? Is the an implementation approach such that this doesn't matter?
+
+For example,  each sequence has a `db` attribute which all point to the same instance and when they do querying, they add their name (or an identifier). Or the sequence attribute can point to a db instance truly bound to that sequence.
+
+*****************
+Topics to address
+*****************
+
+- loading
+- creating on the fly on a sequence
+    * on an alignment
+- querying
+- saving?
