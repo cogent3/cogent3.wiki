@@ -95,3 +95,5 @@ Topics to address
     * on an alignment
 - querying
 - saving?
+- modifying some BioPython workflows and comparing performance, e.g. `this one <https://github.com/linsalrob/EdwardsLab/blob/eca6f17cd6e04cb9a22347726092b93eb0698747/ncbi/parse_genbank.py>`_.
+
