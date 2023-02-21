@@ -34,6 +34,8 @@ Displays a representation of the bound annotations.
 
 As it's a Genbank file, the function automatically creates the db instance and binds it to the returned sequence.
 
+- Customising annotation creation? is this necessary now that annotations will be created on demand?
+
 Loading a single sequence fasta file with an associated gff3 annotations file
 -----------------------------------------------------------------------------
 
@@ -46,6 +48,7 @@ In this case, the user is declaring that the sequence file and annotation file a
 .. code-block:: python
     
     seq = load_seq(seq_file_path, annotation_path=annot_file_path, label_to_name=lambda x: x.split()[0])
+
 
 Associating annotations with individual sequences in an existing alignment
 --------------------------------------------------------------------------
@@ -79,12 +82,26 @@ Associating annotations with individual sequences on loading alignment
 
 We don't do it. A user achieves this via the above.
 
+
+Associating annotations on a sequence
+-------------------------------------
+
+Same as above, we use the existing method, ``annotate_from_gff()``. 
+
+
 Questions
 ---------
 
 If we load an alignment, and > 1 sequence has an annotation database, where does this data get stored? On each individual sequence, or on the alignment multiple? Is there an implementation approach such that this doesn't matter?
 
 For example,  each sequence has a `db` attribute which all point to the same instance and when they do querying, they add their name (or an identifier). Or the sequence attribute can point to a db instance truly bound to that sequence.
+
+
+
+Creating Annotations on the fly
+===============================
+
+via ``add_feature``
 
 *****************
 Topics to address
