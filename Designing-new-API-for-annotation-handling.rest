@@ -103,6 +103,18 @@ Creating Annotations on the fly
 
 via ``add_feature``
 
+Creating annotations directly on a sequence
+-------------------------------------------
+
+.. code-block:: python
+
+    seq = <created the sequence>
+    seq.add_feature("CDS", "A", [(35, 48)])
+    seq.annotation_db
+    # AnnotationDb(num_records=1)
+
+How to query the annotationDb?
+
 *****************
 Topics to address
 *****************
