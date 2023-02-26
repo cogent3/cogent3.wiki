@@ -104,7 +104,11 @@ Creating Annotations on the fly
 via ``add_feature``
 
 Creating annotations directly on a sequence
--------------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Adding item-wise
+----------------
+via ``add_feature``, you provide the type of annotation, (e.g., ``"CDS"``), the name/id of the annotation, (e.g., ``"A"``), and the span of the annotation provided as a list of tuple/s containing start and stop indices, (e.g., ``[(35, 48)]``).
 
 .. code-block:: python
 
@@ -112,6 +116,21 @@ Creating annotations directly on a sequence
     seq.add_feature("CDS", "A", [(35, 48)])
     seq.annotation_db
     # AnnotationDb(num_records=1)
+
+
+Adding as a series
+------------------
+
+
+.. code-block:: python
+
+    seq = <created the sequence>
+    seq.add_feature("CDS", "A", [(2,10), (21, 29), (35, 48)])
+    seq.annotation_db
+    # AnnotationDb(num_records='?')
+
+Question: will these be stored as separate annotations in the db?
+
 
 How to query the annotationDb?
 
