@@ -103,8 +103,10 @@ Creating Annotations on the fly
 
 via ``add_feature``
 
+
 Creating annotations directly on a sequence
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-------------------------------------------
+
 
 Adding item-wise
 ----------------
@@ -130,6 +132,12 @@ Adding as a series
     # AnnotationDb(num_records='?')
 
 Question: will these be stored as separate annotations in the db?
+
+
+How to query the annotationDb?
+
+
+
 
 
 How to query the annotationDb?
