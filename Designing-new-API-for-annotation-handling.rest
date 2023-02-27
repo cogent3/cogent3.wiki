@@ -109,7 +109,7 @@ Creating annotations directly on a sequence
 
 
 Adding item-wise
-----------------
+^^^^^^^^^^^^^^^^
 via ``add_feature``, you provide the type of annotation, (e.g., ``"CDS"``), the name/id of the annotation, (e.g., ``"A"``), and the span of the annotation provided as a list of tuple/s containing start and stop indices, (e.g., ``[(35, 48)]``).
 
 .. code-block:: python
@@ -121,7 +121,7 @@ via ``add_feature``, you provide the type of annotation, (e.g., ``"CDS"``), the 
 
 
 Adding as a series
-------------------
+^^^^^^^^^^^^^^^^^^
 
 
 .. code-block:: python
@@ -131,16 +131,44 @@ Adding as a series
     seq.annotation_db
     # AnnotationDb(num_records='?')
 
-Question: will these be stored as separate annotations in the db?
 
+Question: will annotations that have been added as a series be stored as separate annotations in the db? If not, do we merge annotations with the same "name" 
+
+
+
+Creating annotations that are the union of other annotations 
+------------------------------------------------------------
+This is useful for constructing a pseudo-feature. For example, annotating the coding sequence (cds) of a gene
+
+.. code-block:: python
+
+    from cogent3 import DNA
+
+    s1 = DNA.make_seq(
+        "AAGAAGAAGACCCCCAAAAAAAAGGAACCCT", name="seq1"
+    )
+    exon1 = s1.add_feature("exon", "A", [(10, 15)])
+    exon2 = s1.add_feature("exon", "B", [(30, 40)])
+    exon3 = s1.add_feature("exon", "C", [(45, 48)])
+    cds = s1.get_region_covering_all([exon1, exon2, exon3])
+
+
+Creating annotations directly on an alignment
+---------------------------------------------
+
+via ``add_feature``,
+
+
+
+
+
+Querying annotations on a sequence
+----------------------------------
 
 How to query the annotationDb?
 
 
 
-
-
-How to query the annotationDb?
 
 *****************
 Topics to address
@@ -152,4 +180,11 @@ Topics to address
 - querying
 - saving?
 - modifying some BioPython workflows and comparing performance, e.g. `this one <https://github.com/linsalrob/EdwardsLab/blob/eca6f17cd6e04cb9a22347726092b93eb0698747/ncbi/parse_genbank.py>`_.
+
+
+*******************
+Features to address
+*******************
+
+- generalise ``annotate_from_gff()`` to ``annotate_from()`` and add support for other formats.
 
