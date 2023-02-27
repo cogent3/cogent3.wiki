@@ -34,6 +34,9 @@ Displays a representation of the bound annotations.
 
 As it is loading a Genbank file, the function automatically creates the db instance and binds it to the returned sequence.
 
+Questions: 
+^^^^^^^^^^
+
 - Customising annotation creation? is this necessary now that annotation instances will be created on demand?
 
 Loading a single sequence fasta file with an associated gff3 annotations file
@@ -68,6 +71,8 @@ We use the existing method, ``annotate_from_gff()`` although perhaps we generali
     aln.annotate_from_gff(gff_file_path, seq_name="seq1")
 
 Questions: 
+^^^^^^^^^^
+
 - Should the ``annotation_db`` be on the Alignment or the sequence? If the former, then calling it again means this single db should be passed to the function that loads annotations.
 - If the gff file contains annotations for more than one sequence in the alignment, a user will have to call ``annotate_from_gff`` for as many sequences. Could the user provide a list of seq_names?
 
@@ -91,11 +96,11 @@ Same as above, we use the existing method, ``annotate_from_gff()``.
 
 
 Questions
----------
+^^^^^^^^^
 
-Where does this data get stored if we load an alignment, and > 1 sequence has an annotation database? On each individual sequence, or on the alignment? Is there an implementation approach such that this doesn't matter?
+- Where does this data get stored if we load an alignment, and > 1 sequence has an annotation database? On each individual sequence, or on the alignment? Is there an implementation approach such that this doesn't matter?
 
-For example,  each sequence has a `db` attribute which all point to the same instance, and when they do querying, they add their name (or an identifier). Or the sequence attribute can point to a db instance truly bound to that sequence.
+- For example,  each sequence has a `db` attribute which all point to the same instance, and when they do querying, they add their name (or an identifier). Or the sequence attribute can point to a db instance truly bound to that sequence.
 
 
 Creating Annotations on the fly
@@ -134,9 +139,11 @@ Adding as a series
 
 
 Questions:
+^^^^^^^^^^
+
 - will annotations that have been added as a series be stored as separate annotations in the db? If not, do we merge annotations with the same "name" 
 - For what feature types (e.g., genes) do we expect the name to be unique?
-- will ``add_feature`` return an annotation instance as well as adding the annotation to the appropriate annotationDb?
+- will ``add_feature`` return an annotation instance as well as add the annotation to the appropriate annotationDb?
 
 Creating annotations directly on an alignment
 ---------------------------------------------
@@ -179,7 +186,7 @@ Querying Annotations
 Querying annotations on a sequence
 ----------------------------------
 
-How to query the annotationDb?
+
 
 
 
