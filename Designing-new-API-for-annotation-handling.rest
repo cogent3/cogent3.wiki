@@ -106,16 +106,16 @@ Questions
 Creating Annotations on the fly
 ===============================
 
-via ``add_feature()``
+via ``add_feature()``, this will return an annotation instance as well as add the annotation to the appropriate annotationDb. The annotation instance returned will have the same functionalities as the current version. 
 
 
 Creating annotations directly on a sequence
 -------------------------------------------
 
+using ``add_feature``, you provide the type of annotation, (e.g., ``"CDS"``), the name/id of the annotation, (e.g., ``"A"``), and its span, provided as a list of tuple/s containing start and stop indices, (e.g., ``[(35, 48)]``).
 
 Adding item-wise
 ^^^^^^^^^^^^^^^^
-using ``add_feature``, you provide the type of annotation, (e.g., ``"CDS"``), the name/id of the annotation, (e.g., ``"A"``), and its span, provided as a list of tuple/s containing start and stop indices, (e.g., ``[(35, 48)]``).
 
 .. code-block:: python
 
@@ -141,24 +141,59 @@ Adding as a series
 Questions:
 ^^^^^^^^^^
 
-- will annotations that have been added as a series be stored as separate annotations in the db? If not, do we merge annotations with the same "name" 
+- will annotations that have been added as a series be stored as separate annotations in the db? If stored as a single annotation, do we then merge annotations with the same "name"? 
 - For what feature types (e.g., genes) do we expect the name to be unique?
-- will ``add_feature`` return an annotation instance as well as add the annotation to the appropriate annotationDb?
+
 
 Creating annotations directly on an alignment
 ---------------------------------------------
 
-via ``add_feature``
+again via ``add_feature``
 
 Adding on the alignment
 ^^^^^^^^^^^^^^^^^^^^^^^
 
-For the case where we are adding a feature to the alignment:
+For the case where we are adding a feature to the alignment, we use ``add_feature`` and the resulting annotation is stored in the ``annotationDb` associated with the alignment.
+
 
 .. code-block:: python
 
-    aln = <loaded / created the alignment>
+    
+    aln = make_aligned_seqs(
+        data=[
+            ["seq1", "-AAACCCCCA"],
+            ["seq2", "TTTT--TTTT"],
+        ],
+        array_align=False,
+    )
     aln.add_feature("gene", "B", [(4, 10)])
+    aln.annotationDb
+    # AnnotationDb(num_records=1)
+
+This will then be an annotationDb instance that is attached to the alignment, but not the sequences in the alignment. 
+
+Question:
+^^^^^^^^^
+
+- Does a sequence/alignment have no ``annotationDb`` unless one is created? or is an empty ``annotationDb`` created upon initialisation which can then be added to?
+
+if its the former: 
+^^^^^^^^^^^^^^^^^^
+
+.. code-block:: python
+
+    s1 = aln.get_seq("seq1")
+    s1.annotationDb
+    # No AnnotationDb() attached to sequence "seq1"
+
+if its the latter: 
+^^^^^^^^^^^^^^^^^^
+
+.. code-block:: python
+
+    s1 = aln.get_seq("seq1")
+    s1.annotationDb
+    # AnnotationDb(num_records=0)
 
 
 Adding to a sequence in the alignment 
@@ -190,10 +225,9 @@ Querying annotations on a sequence
 
 
 
-
 Useful functionalities of annotation instances
 ----------------------------------------------
-
+Annotation instances should have the same behaviour. This means that when they are created or loaded, they return an instance with the same functionalities as the current code base. 
 
 
 You can create annotations that are the union of other annotations 
@@ -224,9 +258,6 @@ You can get the coordinates of an annotation
     # [(10, 15), (30, 40), (45, 48)]
 
 
-Annotations have shadows
-^^^^^^^^^^^^^^^^^^^^^^^^
-
 
 
 *****************
@@ -246,4 +277,4 @@ Features to address
 *******************
 
 - generalise ``annotate_from_gff()`` to ``annotate_from()`` and add support for other formats. ``annotate_from()`` is a method on sequences and alignments. 
-
+- ``add_feature()`` should be generalised for both sequence and alignment. It will return an annotation instance as well as add the annotation to the appropriate annotationDb. The annotation instance returned will have the same functionalities as the current version. 
