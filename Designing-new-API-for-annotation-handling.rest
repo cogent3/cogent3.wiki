@@ -200,12 +200,7 @@ Adding to a sequence in the alignment
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 
-.. code-block:: python
-
-    aln = <loaded / created the alignment>
-    aln.add_feature("gene", "B", [(4, 10)], seq_name="seq1")
-
-which is probably just calling 
+we don't support this directly on the alignment, because the annotation will be in the sequence coordinates, a user achieves this via the following:
 
 .. code-block:: python
 
@@ -220,6 +215,23 @@ Querying Annotations
 
 Querying annotations on a sequence
 ----------------------------------
+using ``get_annotations_matching`` will query the corresponding ``annotationDb`` attached to the bound sequences, and construct an annotation object. 
+
+
+.. code-block:: python
+
+    from cogent3 import DNA   
+  
+    seq = DNA.make_seq(seq="TTCGGCGCG", name="seq")
+    seq.add_feature("cpgsite", "cpg", [(2,9)])
+    cpgsite2 = seq.get_annotations_matching("cpgsite")
+    # [cpgsite "cpg" at [2:9]/9]
+
+
+
+Querying an alignment for annotations on a sequence
+---------------------------------------------------
+
 
 
 
