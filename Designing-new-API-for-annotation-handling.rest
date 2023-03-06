@@ -177,7 +177,7 @@ Question:
 
 - Does a sequence/alignment have no ``annotationDb`` unless one is created? or is an empty ``annotationDb`` created upon initialisation which can then be added to?
 
-if its the former: 
+if it is the former: 
 ^^^^^^^^^^^^^^^^^^
 
 .. code-block:: python
@@ -200,7 +200,7 @@ Adding to a sequence in the alignment
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 
-we don't support this directly on the alignment, because the annotation will be in the sequence coordinates, a user achieves this via the following:
+we don't support this directly on the alignment, because the annotation will be in the sequence coordinates, so a user achieves this via the following:
 
 .. code-block:: python
 
@@ -224,15 +224,51 @@ using ``get_annotations_matching`` will query the corresponding ``annotationDb``
   
     seq = DNA.make_seq(seq="TTCGGCGCG", name="seq")
     seq.add_feature("cpgsite", "cpg", [(2,9)])
+    
     cpgsite2 = seq.get_annotations_matching("cpgsite")
+    cpgsite2
     # [cpgsite "cpg" at [2:9]/9]
+
+
+
+Querying an alignment for annotations on the alignment
+------------------------------------------------------
+using ``get_annotations_matching``, this will query the ``annotationDb`` associated with the alignment. 
+
+.. code-block:: python
+
+    aln = make_aligned_seqs(
+        data=[
+            ["seq1", "-AAACCCCCA"],
+            ["seq2", "TTTT--TTTT"],
+        ],
+        array_align=False,
+    )
+    aln.add_feature("gene", "B", [(4, 10)])
+
+    aln.get_annotations_matching("gene")
+    # [gene "B" at [4:10]/10]
 
 
 
 Querying an alignment for annotations on a sequence
 ---------------------------------------------------
+You get the annotations from any sequence in an alignment using ``get_annotations_from_any_seq``. This will project the coordinates of the sequence annotation into alignment coordinates. 
+This will need to access the annotation databases of all sequences in the alignment. 
 
 
+.. code-block:: python
+
+    from cogent3 import make_aligned_seqs
+
+    aln1 = make_aligned_seqs(
+        data=[["x", "-AAACCCCCA"], ["y", "TTTT--TTTT"]], array_align=False
+    )
+    aln1.get_seq("x").add_feature("exon", "A", [(3, 8)])
+    aln1.get_seq("y").add_feature("exon", "A", [(4, 9)])
+
+    aln_exon = aln1.get_annotations_from_any_seq("exon")
+    # [exon "A" at [4:9]/10, exon "B" at [6:10, -1-]/10]
 
 
 
@@ -260,16 +296,6 @@ This is useful for constructing a pseudo-feature. For example, annotating the co
 
 
 Question: Should this create an entry in ``s1.annotationDb`` for ``cds``? If yes then do we need to provide arguments for the annotation type and name to ``.get_region_covering_all``?
-
-You can get the coordinates of an annotation
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-.. code-block:: python
-
-    cds.get_coordinates()
-    # [(10, 15), (30, 40), (45, 48)]
-
-
 
 
 *****************
