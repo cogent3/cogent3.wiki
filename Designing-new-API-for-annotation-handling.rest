@@ -106,7 +106,7 @@ Questions
 Creating Annotations on the fly
 ===============================
 
-via ``add_feature()``, this will return an annotation instance as well as add the annotation to the appropriate annotationDb. The annotation instance returned will have the same functionalities as the current version. 
+via ``add_feature()``, this will return an annotation instance as well as add the annotation to the appropriate AnnotationDb. The annotation instance returned will have the same functionalities as the current version. 
 
 
 Creating annotations directly on a sequence
@@ -153,7 +153,7 @@ again via ``add_feature``
 Adding on the alignment
 ^^^^^^^^^^^^^^^^^^^^^^^
 
-For the case where we are adding a feature to the alignment, we use ``add_feature`` and the resulting annotation is stored in the ``annotationDb` associated with the alignment.
+For the case where we are adding a feature to the alignment, we use ``add_feature`` and the resulting annotation is stored in the ``AnnotationDb` associated with the alignment.
 
 
 .. code-block:: python
@@ -167,15 +167,15 @@ For the case where we are adding a feature to the alignment, we use ``add_featur
         array_align=False,
     )
     aln.add_feature("gene", "B", [(4, 10)])
-    aln.annotationDb
+    aln.annotation_db
     # AnnotationDb(num_records=1)
 
-This will then be an annotationDb instance that is attached to the alignment, but not the sequences in the alignment. 
+This will then be an AnnotationDb instance that is attached to the alignment, but not the sequences in the alignment. 
 
 Question:
 ^^^^^^^^^
 
-- Does a sequence/alignment have no ``annotationDb`` unless one is created? or is an empty ``annotationDb`` created upon initialisation which can then be added to?
+- Does a sequence/alignment have no ``annotation_db`` unless one is created? or is an empty ``annotation_db`` created upon initialisation which can then be added to?
 
 if it is the former: 
 ^^^^^^^^^^^^^^^^^^
@@ -183,7 +183,7 @@ if it is the former:
 .. code-block:: python
 
     s1 = aln.get_seq("seq1")
-    s1.annotationDb
+    s1.annotation_db
     # No AnnotationDb() attached to sequence "seq1"
 
 if its the latter: 
@@ -192,7 +192,7 @@ if its the latter:
 .. code-block:: python
 
     s1 = aln.get_seq("seq1")
-    s1.annotationDb
+    s1.annotation_db
     # AnnotationDb(num_records=0)
 
 
@@ -215,7 +215,7 @@ Querying Annotations
 
 Querying annotations on a sequence
 ----------------------------------
-using ``get_annotations_matching`` will query the corresponding ``annotationDb`` attached to the bound sequences, and construct an annotation object. 
+using ``get_annotations_matching`` will query the corresponding ``AnnotationDb`` attached to the bound sequences, and construct an annotation object. 
 
 
 .. code-block:: python
@@ -233,7 +233,7 @@ using ``get_annotations_matching`` will query the corresponding ``annotationDb``
 
 Querying an alignment for annotations on the alignment
 ------------------------------------------------------
-using ``get_annotations_matching``, this will query the ``annotationDb`` associated with the alignment. 
+using ``get_annotations_matching``, this will query the ``AnnotationDb`` associated with the alignment. 
 
 .. code-block:: python
 
@@ -300,7 +300,7 @@ This is useful for constructing a pseudo-feature. For example, annotating the co
     cds = s1.get_region_covering_all([exon1, exon2, exon3])
 
 
-Question: Should this create an entry in ``s1.annotationDb`` for ``cds``? If yes then do we need to provide arguments for the annotation type and name to ``.get_region_covering_all``?
+Question: Should this create an entry in ``s1.annotation_db`` for ``cds``? If yes then do we need to provide arguments for the annotation type and name to ``.get_region_covering_all``?
 
 
 *****************
@@ -320,4 +320,4 @@ Features to address
 *******************
 
 - generalise ``annotate_from_gff()`` to ``annotate_from()`` and add support for other formats. ``annotate_from()`` is a method on sequences and alignments. 
-- ``add_feature()`` should be generalised for both sequence and alignment. It will return an annotation instance as well as add the annotation to the appropriate annotationDb. The annotation instance returned will have the same functionalities as the current version. 
+- ``add_feature()`` should be generalised for both sequence and alignment. It will return an annotation instance as well as add the annotation to the appropriate AnnotationDb. The annotation instance returned will have the same functionalities as the current version. 
