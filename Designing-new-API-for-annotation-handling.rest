@@ -215,8 +215,8 @@ Querying Annotations
 
 Querying annotations on a sequence
 ----------------------------------
-using ``get_annotations_matching`` will query the corresponding ``AnnotationDb`` attached to the bound sequences, and construct an annotation object. 
 
+Using ``get_annotations_matching`` will query the corresponding ``AnnotationDb`` attached to the bound sequences, and construct an annotation object. 
 
 .. code-block:: python
 
@@ -230,9 +230,27 @@ using ``get_annotations_matching`` will query the corresponding ``AnnotationDb``
     # [cpgsite "cpg" at [2:9]/9]
 
 
+Querying annotations on a annotation!
+-------------------------------------
+
+Some annotations are related to other annotations. For example, gene > transcripts > cds > exons. These will be one to many (although exons <-> transcript can be ultimately many to many due to alternate splicing).
+
+One natural query is, if I have a gene I want to find the largest transcript for that gene. Then, I want the CDS for that transcript. This use case suggests that features need to have both the sequence they apply to as an attribute **and** the database they originated from. That we could do the following
+
+.. code-block:: python
+
+    brca1 = gene.get_annotations_matching(name="BRCA1")
+    # pick the longest as the canonical
+    canonical = max(brca1.get_annotations_matching(biotype="transcript"), key=lambda x: len(x))[0]
+    cds = canonical.get_annotations_matching(biotype="CDS")[0]
+
+Under the hood, the implementation on the `Annotatable` instance needs to be using the ``<annotation instance>.name`` and location for querying the original database.
+
+A great test case for this would be a ``gff3`` data file from Ensembl as those are quite rich in terms of the extended attributes field.
 
 Querying an alignment for annotations on the alignment
 ------------------------------------------------------
+
 using ``get_annotations_matching``, this will query the ``AnnotationDb`` associated with the alignment. 
 
 .. code-block:: python
@@ -249,10 +267,9 @@ using ``get_annotations_matching``, this will query the ``AnnotationDb`` associa
     aln.get_annotations_matching("gene")
     # [gene "B" at [4:10]/10]
 
-
-
 Querying an alignment for annotations on a sequence
 ---------------------------------------------------
+
 You get the annotations from any sequence in an alignment using ``get_annotations_from_any_seq``. This will project the coordinates of the sequence annotation into alignment coordinates. 
 This will need to access the annotation databases of all sequences in the alignment. 
 
