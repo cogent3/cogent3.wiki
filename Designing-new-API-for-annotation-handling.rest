@@ -352,3 +352,5 @@ We will provide the most reliable experience if the db is immutable. But it can'
 2. saving a subset of a db (and supporting "offsetting" all location values  in the stored db).
 
 So I think  that any operations that would modify a db (other than point (1)) should return a new instance.
+
+Users almost always look for a conversion of into some type / format that they understand. For example, converting a db into a ``dict``, or saving a db as a tab-delimited plain text file. We should support this.
