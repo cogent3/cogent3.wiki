@@ -296,16 +296,15 @@ Saving Annotations
 ==================
 
 
-
-
-
 Useful functionalities of annotation instances
 ----------------------------------------------
+
 Annotation instances should have the same behaviour. This means that when they are created or loaded, they return an instance with the same functionalities as the current code base. 
 
 
 You can create annotations that are the union of other annotations 
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
 This is useful for constructing a pseudo-feature. For example, annotating the coding sequence (cds) of a gene
 
 .. code-block:: python
@@ -342,3 +341,14 @@ Features to address
 
 - generalise ``annotate_from_gff()`` to ``annotate_from()`` and add support for other formats. ``annotate_from()`` is a method on sequences and alignments. 
 - ``add_feature()`` should be generalised for both sequence and alignment. It will return an annotation instance as well as add the annotation to the appropriate AnnotationDb. The annotation instance returned will have the same functionalities as the current version. 
+
+******************************************
+Design issues to consider for AnnotationDb
+******************************************
+
+We will provide the most reliable experience if the db is immutable. But it can't be since we have decided that we will support
+
+1. storing user custom annotations necessitates that we enable some capacity to write
+2. saving a subset of a db (and supporting "offsetting" all location values  in the stored db).
+
+So I think  that any operations that would modify a db (other than point (1)) should return a new instance.
