@@ -153,7 +153,7 @@ again via ``add_feature``
 Adding on the alignment
 ^^^^^^^^^^^^^^^^^^^^^^^
 
-For the case where we are adding a feature to the alignment, we use ``add_feature`` and the resulting annotation is stored in the ``AnnotationDb` associated with the alignment.
+For the case where we are adding a feature to the alignment, we use ``add_feature`` and the resulting annotation is stored in the ``AnnotationDb`` associated with the alignment.
 
 
 .. code-block:: python
@@ -184,7 +184,7 @@ if it is the former:
 
     s1 = aln.get_seq("seq1")
     s1.annotation_db
-    # No AnnotationDb() attached to sequence "seq1"
+    # ``None``. No AnnotationDb() attached to sequence "seq1"
 
 if its the latter: 
 ^^^^^^^^^^^^^^^^^^
@@ -250,7 +250,7 @@ A great test case for this would be a ``gff3`` data file from Ensembl as those a
 
 .. note::
 
-    The above makes me think there's value in the ``AnnotationDb` being able to be used as a standalone object. For example, I could design a sampling strategy based on properties of the annotations alone.
+    The above makes me think there's value in the ``AnnotationDb`` being able to be used as a standalone object. For example, I could design a sampling strategy based on properties of the annotations alone.
 
 Querying an alignment for annotations on the alignment
 ------------------------------------------------------
@@ -295,12 +295,14 @@ This will need to access the annotation databases of all sequences in the alignm
 Saving Annotations
 ==================
 
+.. note:: An implication of being able to save user capabilities is that a sequence or an alignment which has no ``AnnotationDb`` is required to create one in order for storing these features. This therefore requires we define a Db class that is not for Gb or Gff data.
+
+
 
 Useful functionalities of annotation instances
 ----------------------------------------------
 
 Annotation instances should have the same behaviour. This means that when they are created or loaded, they return an instance with the same functionalities as the current code base. 
-
 
 You can create annotations that are the union of other annotations 
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -349,10 +351,34 @@ Features to address
 - `AnnotationDb` needs to support features that are created by a user to se saved in a seperate table. 
 - `AnnotationDb` needs to support features on alignments  to be added to yet another table
 
-
 ******************************************
 Design issues to consider for AnnotationDb
 ******************************************
+
+The database should record when it was created, from what and by who. For example, if it was created in part from reading a file on disk it should record that path in a metdata table.
+
+Db returns records as primitive types
+=====================================
+
+I think we shouyld treate the db as providing a access to the primitive types only. In other words, ``Features`` are objects that link a sequence and a database. But if a user just works on the database, they should be getting / setting primitive python types. For example
+
+.. code-block:: python
+    
+    db = load_annotations(path)
+    genes = list(db.get_matching_records(biotype="gene"))
+    # [{"id": .., }]
+
+But multi-row records should have their coordinates combined
+------------------------------------------------------------
+
+.. code-block:: python
+    
+    db = load_annotations(path)
+    cds = list(db.get_matching_records(unique_id="ENSG.."))
+    # [{"id": .., "spans": [(x, y),...]}]
+
+Db mutability
+=============
 
 We will provide the most reliable experience if the db is immutable. But it can't be since we have decided that we will support
 
@@ -361,4 +387,37 @@ We will provide the most reliable experience if the db is immutable. But it can'
 
 So I think that any operations that would modify a db (other than point (1)) should return a new instance.
 
-Users almost always look for a conversion of into some type / format that they understand. For example, converting a db into a ``dict``, or saving a db as a tab-delimited plain text file. We should support this.
+Db serialisation
+================
+
+Aside from the native sqlite binary, users almost always look for a conversion of into some type / format that they understand. For example, converting a db into a ``dict``, or saving a db as a tab-delimited plain text file. We should support this..
+
+We should also add ``to_dict()`` and ``to_json()`` methods. These will allow hooking into the standard ``cogent3`` object serialisation infrastructure.
+
+User versus provider tables
+===========================
+
+The format of the table for data from a GenBank file will be different to that of the data from a Gff file. These will also be different to that from a user.
+
+Provide support for making a user table
+---------------------------------------
+
+For a developer writing their own special class, we could provide the table config plus the methods for inserting and retrieving records. This could be done via a mixin class that relies on the existence of a method for creating tables and another for executing SQL queries.
+
+.. code-block:: python
+    
+    class UserAnnotationsMixin:
+        def _make_table(self):
+            # isalign is a bool indicating if the annotation is in alignment coordinates
+            columns = {"biotype": "TEXT", "unique_id": "TEXT", "spans": "BLOB", "seqname": "TEXT", "isalign": "INT"}
+            self._create_table("user_table", columns)
+        
+        def add_user_annotation(self, ...):
+            self._make_table()
+            self.add_annotation(table_name="user_table", ...)
+        
+        def get_user_annotations_matching(self, biotype=None, ...) -> dict:
+            for record in self.annotations_matching(table_name="user_table", ...):
+                # convert into a dict
+                # deserialise the spans
+                yield record
