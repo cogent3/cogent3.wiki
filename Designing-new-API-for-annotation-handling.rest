@@ -341,6 +341,14 @@ Features to address
 
 - generalise ``annotate_from_gff()`` to ``annotate_from()`` and add support for other formats. ``annotate_from()`` is a method on sequences and alignments. 
 - ``add_feature()`` should be generalised for both sequence and alignment. It will return an annotation instance as well as add the annotation to the appropriate AnnotationDb. The annotation instance returned will have the same functionalities as the current version. 
+- The attribute `sequence.annotations` needs to be converted into a property so it can be deprecated and removed.
+- Need to have the ability to save an `AnnotationDb` to disk in native format.
+- Need to functionality of saving a subset of an `AnnotationDb`, where the subset is sliced with start and stop indices of the sub-sequence of interest
+  - we need that subset to support being offset (possibly saving offset in a custom table)
+
+- `AnnotationDb` needs to support features that are created by a user to se saved in a seperate table. 
+- `AnnotationDb` needs to support features on alignments  to be added to yet another table
+
 
 ******************************************
 Design issues to consider for AnnotationDb
