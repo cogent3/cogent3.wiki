@@ -421,3 +421,11 @@ For a developer writing their own special class, we could provide the table conf
                 # convert into a dict
                 # deserialise the spans
                 yield record
+
+
+Other features of the `AnnotationDb`
+------------------------------------
+
+- `del_annotations_matching(<standard args to these methods>, negate=False)`, support all records matching, or all records not matching
+- `get_children(unique_id)`, as the name implies
+- `get_parent(unique_id)`, as the name implies
