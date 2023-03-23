@@ -14,6 +14,18 @@ The ``add_annotation*()`` methods are deprecated, so ignore those examples in cu
 
 The new behaviour is that annotation instances will only be created on demand from the user. Annotations will be stored in some form of database which will be accessible via an attribute on the Sequence and the alignment.
 
+*****************
+Topics to address
+*****************
+
+- loading
+- creating on the fly on a sequence
+    * on an alignment
+- querying
+- saving?
+- modifying some BioPython workflows and comparing performance, e.g. `this one <https://github.com/linsalrob/EdwardsLab/blob/eca6f17cd6e04cb9a22347726092b93eb0698747/ncbi/parse_genbank.py>`_.
+
+
 **************************************
 Usage examples and design implications
 **************************************
@@ -325,17 +337,6 @@ This is useful for constructing a pseudo-feature. For example, annotating the co
 Question: Should this create an entry in ``s1.annotation_db`` for ``cds``? If yes then do we need to provide arguments for the annotation type and name to ``.get_region_covering_all``?
 
 
-*****************
-Topics to address
-*****************
-
-- loading
-- creating on the fly on a sequence
-    * on an alignment
-- querying
-- saving?
-- modifying some BioPython workflows and comparing performance, e.g. `this one <https://github.com/linsalrob/EdwardsLab/blob/eca6f17cd6e04cb9a22347726092b93eb0698747/ncbi/parse_genbank.py>`_.
-
 
 *******************
 Features to address
@@ -343,13 +344,13 @@ Features to address
 
 - generalise ``annotate_from_gff()`` to ``annotate_from()`` and add support for other formats. ``annotate_from()`` is a method on sequences and alignments. 
 - ``add_feature()`` should be generalised for both sequence and alignment. It will return an annotation instance as well as add the annotation to the appropriate AnnotationDb. The annotation instance returned will have the same functionalities as the current version. 
-- The attribute `sequence.annotations` needs to be converted into a property so it can be deprecated and removed.
-- Need to have the ability to save an `AnnotationDb` to disk in native format.
-- Need to functionality of saving a subset of an `AnnotationDb`, where the subset is sliced with start and stop indices of the sub-sequence of interest
+- The attribute ``sequence.annotations`` needs to be converted into a property so it can be deprecated and removed.
+- Need to have the ability to save an ``AnnotationDb`` to disk in native format.
+- Need to functionality of saving a subset of an ``AnnotationDb``, where the subset is sliced with start and stop indices of the sub-sequence of interest
   - we need that subset to support being offset (possibly saving offset in a custom table)
 
-- `AnnotationDb` needs to support features that are created by a user to se saved in a seperate table. 
-- `AnnotationDb` needs to support features on alignments  to be added to yet another table
+- ``AnnotationDb`` needs to support features that are created by a user to be saved in a separate table. 
+- ``AnnotationDb`` needs to support features on alignments  to be added to yet another table
 
 ******************************************
 Design issues to consider for AnnotationDb
