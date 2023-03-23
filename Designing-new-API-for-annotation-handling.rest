@@ -12,17 +12,18 @@ That the behaviour of an annotation instance remains the same as in the current 
 
 The ``add_annotation*()`` methods are deprecated, so ignore those examples in current docs!
 
-The new behaviour is that annotation instances will only be created on demand from the user. Annotations will be stored in some form of database which will be accessible via an attribute on the Sequence and the alignment.
+The new behaviour is that annotation instances will only be created on demand from the user. Annotations will be stored in a database which will be accessible via an attribute on ``Sequence`` and ``Alignment`` objects.
 
 *****************
 Topics to address
 *****************
 
 - loading
-- creating on the fly on a sequence
+- creating on the fly: 
+    * on a sequence
     * on an alignment
 - querying
-- saving?
+- saving
 - modifying some BioPython workflows and comparing performance, e.g. `this one <https://github.com/linsalrob/EdwardsLab/blob/eca6f17cd6e04cb9a22347726092b93eb0698747/ncbi/parse_genbank.py>`_.
 
 
@@ -36,29 +37,27 @@ Loading data
 Loading a Genbank file with a single sequence
 ---------------------------------------------
 
+As it is loading a Genbank file, the function automatically creates the db instance and binds it to the returned sequence. Accessing the ``.AnnotationDb`` attribute displays a representation of the bound annotations.
+
+
 .. code-block:: python
     
     seq = load_seq(gb_seq_file_path)
     seq.annotation_db
     # AnnotationDb(num_records=50)
 
-Displays a representation of the bound annotations.
-
-As it is loading a Genbank file, the function automatically creates the db instance and binds it to the returned sequence.
-
-Questions: 
-^^^^^^^^^^
-
-- Customising annotation creation? is this necessary now that annotation instances will be created on demand?
+Under the hood, the ``load_seq`` function is creating a ``GenbankAnnotationDb`` instance (determined by the suffix of the file provided) and binds it to the ``seq`` instance. 
 
 Loading a single sequence fasta file with an associated gff3 annotations file
 -----------------------------------------------------------------------------
+
+For a fasta file and gff3 annotation file where there is an exact match between sequence name, the data can be loaded as such:
 
 .. code-block:: python
     
     seq = load_seq(seq_file_path, annotation_path=annot_file_path)
 
-In this case, the user is declaring that the sequence file and annotation file are related. But what if the sequence name in the fasta file does not match any records in the gff3 file? If the name doesn't match, but the user is confident, then they can use the existing `label_to_name` argument of `load_seq()` to change the sequence name (to match a record in the annotation file).
+If the sequence name in the fasta file does not match any records in the gff3 file, but the user is confident that they are related, then they can use the existing `label_to_name` argument of `load_seq()` to change the sequence name (to match a record in the annotation file) as follows:
 
 .. code-block:: python
     
@@ -242,12 +241,12 @@ Using ``get_annotations_matching`` will query the corresponding ``AnnotationDb``
     # [cpgsite "cpg" at [2:9]/9]
 
 
-Querying annotations on a annotation!
+Querying annotations on an annotation!
 -------------------------------------
 
-Some annotations are related to other annotations. For example, gene > transcripts > cds > exons. These will be one to many (although exons <-> transcript can be ultimately many to many due to alternate splicing).
+Some annotations are related to other annotations. For example, gene > transcripts > cds > exons. These will be one too many (although exons <-> transcript can be ultimately many to many due to alternate splicing).
 
-One natural query is get the CDS for the largest transcript of a gene. This use case suggests that features need to have both the sequence they apply to as an attribute **and** the database they originated from. Assuming we have loaded the sequence and it's annotations, we could solve this problem as
+One natural query is to get the CDS for the largest transcript of a gene. This use case suggests that features need to have both the sequence they apply to as an attribute **and** the database they originated from. Assuming we have loaded the sequence and it's annotations, we could solve this problem as
 
 .. code-block:: python
 
@@ -262,7 +261,7 @@ A great test case for this would be a ``gff3`` data file from Ensembl as those a
 
 .. note::
 
-    The above makes me think there's value in the ``AnnotationDb`` being able to be used as a standalone object. For example, I could design a sampling strategy based on properties of the annotations alone.
+    The above makes me think there's value in the ``AnnotationDb`` being able to be used as a standalone object. For example, I could design a sampling strategy based on the properties of the annotations alone.
 
 Querying an alignment for annotations on the alignment
 ------------------------------------------------------
@@ -307,7 +306,7 @@ This will need to access the annotation databases of all sequences in the alignm
 Saving Annotations
 ==================
 
-.. note:: An implication of being able to save user capabilities is that a sequence or an alignment which has no ``AnnotationDb`` is required to create one in order for storing these features. This therefore requires we define a Db class that is not for Gb or Gff data.
+.. note:: An implication of being able to save user capabilities is that a sequence or an alignment that has no ``AnnotationDb`` is required to create one in order for storing these features. This, therefore, requires we define a Db class that is not for Gb or Gff data.
 
 
 
@@ -337,11 +336,16 @@ This is useful for constructing a pseudo-feature. For example, annotating the co
 Question: Should this create an entry in ``s1.annotation_db`` for ``cds``? If yes then do we need to provide arguments for the annotation type and name to ``.get_region_covering_all``?
 
 
+**********
+Questions:
+**********
+
+- Customising annotation creation? is this necessary now that annotation instances will be created on demand?
 
 *******************
 Features to address
 *******************
-
+- ``load_seq`` 
 - generalise ``annotate_from_gff()`` to ``annotate_from()`` and add support for other formats. ``annotate_from()`` is a method on sequences and alignments. 
 - ``add_feature()`` should be generalised for both sequence and alignment. It will return an annotation instance as well as add the annotation to the appropriate AnnotationDb. The annotation instance returned will have the same functionalities as the current version. 
 - The attribute ``sequence.annotations`` needs to be converted into a property so it can be deprecated and removed.
@@ -356,12 +360,12 @@ Features to address
 Design issues to consider for AnnotationDb
 ******************************************
 
-The database should record when it was created, from what and by who. For example, if it was created in part from reading a file on disk it should record that path in a metdata table.
+The database should record when it was created, from what and by who. For example, if it was created in part from reading a file on disk it should record that path in a metadata table.
 
 Db returns records as primitive types
 =====================================
 
-I think we shouyld treate the db as providing a access to the primitive types only. In other words, ``Features`` are objects that link a sequence and a database. But if a user just works on the database, they should be getting / setting primitive python types. For example
+I think we should treat the db as providing access to the primitive types only. In other words, ``Features`` are objects that link a sequence and a database. But if a user just works on the database, they should be getting/setting primitive python types. For example
 
 .. code-block:: python
     
@@ -384,14 +388,14 @@ Db mutability
 We will provide the most reliable experience if the db is immutable. But it can't be since we have decided that we will support
 
 1. storing user custom annotations necessitates that we enable some capacity to write
-2. saving a subset of a db (and supporting "offsetting" all location values  in the stored db).
+2. saving a subset of a db (and supporting "offsetting" all location values in the stored db).
 
 So I think that any operations that would modify a db (other than point (1)) should return a new instance.
 
 Db serialisation
 ================
 
-Aside from the native sqlite binary, users almost always look for a conversion of into some type / format that they understand. For example, converting a db into a ``dict``, or saving a db as a tab-delimited plain text file. We should support this..
+Aside from the native SQLite binary, users almost always look for a conversion into some type/format that they understand. For example, converting a db into a ``dict``, or saving a db as a tab-delimited plain text file. We should support this...
 
 We should also add ``to_dict()`` and ``to_json()`` methods. These will allow hooking into the standard ``cogent3`` object serialisation infrastructure.
 
