@@ -57,7 +57,7 @@ For a fasta file and gff3 annotation file where there is an exact match between 
     
     seq = load_seq(seq_file_path, annotation_path=annot_file_path)
 
-If the sequence name in the fasta file does not match any records in the gff3 file, but the user is confident that they are related, then they can use the existing `label_to_name` argument of `load_seq()` to change the sequence name (to match a record in the annotation file) as follows:
+If the sequence name in the fasta file does not match any records in the gff3 file, but the user is confident that they are related, then they can use the existing ``label_to_name`` argument of ``load_seq()`` to change the sequence name (to match a record in the annotation file) as follows:
 
 .. code-block:: python
     
@@ -71,8 +71,8 @@ When we know the sequence is "complete"
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. note::
-
-    By complete, I mean the annotations are guaranteed to lie within the sequence coordinates.
+    By complete, I mean the annotations are guaranteed to lie within the sequence 
+    coordinates.
 
 We use the existing method, ``annotate_from_gff()`` although perhaps we generalise the latter to ``annotate_from()`` and add support for other formats.
 
