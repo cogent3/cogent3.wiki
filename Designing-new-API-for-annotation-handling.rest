@@ -46,12 +46,12 @@ As it is loading a Genbank file, the function automatically creates the db insta
     seq.annotation_db
     # AnnotationDb(num_records=50)
 
-Under the hood, the ``load_seq`` function is creating a ``GenbankAnnotationDb`` instance (determined by the suffix of the file provided) and binds it to the ``seq`` instance. 
+Under the hood, the ``load_seq`` function is creating a ``GenbankAnnotationDb`` instance (determined by the suffix of the file provided) and binds it to the Sequence instance ``seq``. 
 
 Loading a single sequence FASTA file with an associated gff3 annotation file
 ----------------------------------------------------------------------------
 
-For a pair of FASTA and gff3 annotation files where there is an exact match between the sequence name in the FASTA file and the ``seqid`` in the gff3 file, the data can be loaded as such:
+For a FASTA file and corresponding gff3 annotation file, where there is an exact match between the sequence name in the FASTA file and the ``seqid`` in the gff3 file, the data can be loaded as such:
 
 .. code-block:: python
     
@@ -71,12 +71,10 @@ When we know the sequence is "complete" (i.e., annotations are guaranteed to lie
 -----------------------------------------------------------------------------------------------------------------
 
 
-
-
 For a sequence:
 ^^^^^^^^^^^^^^^
 
-We use the existing method,  ``annotate_from_gff()``:
+We use the existing method, ``annotate_from_gff()``.
 
 .. code-block:: python
 
@@ -98,7 +96,13 @@ We use the existing method, ``annotate_from_gff()``, and provide the name of the
 
 When we know the sequence is "incomplete"
 -----------------------------------------
-What do we need to know for this to work? (offset? which means we need the sequence to be a contiguous subset)
+In this case we need the offset. This means we need the sequence to be a contiguous subset of the sequence the annotations correspond to. 
+
+.. code-block:: python
+
+    exon_1 = < loaded / created the seq>
+    exon_1 .annotate_from_gff(gff_file_path, seq_name="gene_A", offset = )
+
 
 How hard is it for a user to get that?
 
