@@ -35,7 +35,7 @@ Loading data
 ============
 
 Loading a single sequence Genbank file
----------------------------------------------
+--------------------------------------
 
 As it is loading a Genbank file, the function automatically creates the db instance and binds it to the returned sequence. Accessing the ``.AnnotationDb`` attribute displays a representation of the bound annotations.
 
@@ -49,9 +49,9 @@ As it is loading a Genbank file, the function automatically creates the db insta
 Under the hood, the ``load_seq`` function is creating a ``GenbankAnnotationDb`` instance (determined by the suffix of the file provided) and binds it to the ``seq`` instance. 
 
 Loading a single sequence FASTA file with an associated gff3 annotation file
------------------------------------------------------------------------------
+----------------------------------------------------------------------------
 
-For a pair of FASTA and gff3 annotation files where there is an exact match between the sequence name in the FASTA file and (a) seqid in the gff3 file, the data can be loaded as such:
+For a pair of FASTA and gff3 annotation files where there is an exact match between the sequence name in the FASTA file and the ``seqid`` in the gff3 file, the data can be loaded as such:
 
 .. code-block:: python
     
@@ -64,32 +64,40 @@ If the sequence name in the fasta file does not match any records in the gff3 fi
     seq = load_seq(seq_file_path, annotation_path=annot_file_path, label_to_name=lambda x: x.split()[0])
 
 
-Associating annotations with individual sequences in an existing alignment
---------------------------------------------------------------------------
+Loading annotations and associating them with existing sequences
+----------------------------------------------------------------
 
-When we know the sequence is "complete"
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+When we know the sequence is "complete" (i.e., annotations are guaranteed to lie within the sequence coordinates) 
+-----------------------------------------------------------------------------------------------------------------
 
-.. note::
-    By complete, I mean the annotations are guaranteed to lie within the sequence 
-    coordinates.
 
-We use the existing method, ``annotate_from_gff()`` although perhaps we generalise the latter to ``annotate_from()`` and add support for other formats.
+
+
+For a sequence:
+^^^^^^^^^^^^^^^
+
+We use the existing method,  ``annotate_from_gff()``:
+
+.. code-block:: python
+
+    seq = < loaded / created the seq>
+    seq.annotate_from_gff(gff_file_path)
+
+
+For a sequence in an alignment:
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+We use the existing method, ``annotate_from_gff()``, and provide the name of the sequence which we wish to annotate. 
 
 .. code-block:: python
 
     aln = < loaded / created the alignment>
     aln.annotate_from_gff(gff_file_path, seq_name="seq1")
 
-Questions: 
-^^^^^^^^^^
 
-- Should the ``annotation_db`` be on the Alignment or the sequence? If the former, then calling it again means this single db should be passed to the function that loads annotations.
-- If the gff file contains annotations for more than one sequence in the alignment, a user will have to call ``annotate_from_gff`` for as many sequences. Could the user provide a list of seq_names?
 
 When we know the sequence is "incomplete"
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
+-----------------------------------------
 What do we need to know for this to work? (offset? which means we need the sequence to be a contiguous subset)
 
 How hard is it for a user to get that?
@@ -182,29 +190,6 @@ For the case where we are adding a feature to the alignment, we use ``add_featur
     # AnnotationDb(num_records=1)
 
 This will then be an AnnotationDb instance that is attached to the alignment, but not the sequences in the alignment. 
-
-Question:
-^^^^^^^^^
-
-- Does a sequence/alignment have no ``annotation_db`` unless one is created? or is an empty ``annotation_db`` created upon initialisation which can then be added to?
-
-if it is the former: 
-^^^^^^^^^^^^^^^^^^
-
-.. code-block:: python
-
-    s1 = aln.get_seq("seq1")
-    s1.annotation_db
-    # ``None``. No AnnotationDb() attached to sequence "seq1"
-
-if its the latter: 
-^^^^^^^^^^^^^^^^^^
-
-.. code-block:: python
-
-    s1 = aln.get_seq("seq1")
-    s1.annotation_db
-    # AnnotationDb(num_records=0)
 
 
 Adding to a sequence in the alignment 
@@ -341,12 +326,39 @@ Questions:
 **********
 
 - Customising annotation creation? is this necessary now that annotation instances will be created on demand?
+- Does a sequence/alignment have no ``annotation_db`` unless one is created? or is an empty ``annotation_db`` created upon initialisation which can then be added to?
+
+
+    * if it is the former: 
+
+
+    .. code-block:: python
+
+        s1 = aln.get_seq("seq1")
+        s1.annotation_db
+        # ``None``. No AnnotationDb() attached to sequence "seq1"
+
+
+    * if its the latter: 
+
+
+    .. code-block:: python
+
+        s1 = aln.get_seq("seq1")
+        s1.annotation_db
+        # AnnotationDb(num_records=0)
+
+- Should the ``annotation_db`` for a sequence `in` alignment, be on the `Alignment` or the `Sequence`? 
+- If the gff file contains annotations for more than one sequence in the alignment, a user will have to call ``annotate_from_gff`` for as many sequences. Could the user provide a list of seq_names?
+
+
 
 *******************
 Features to address
 *******************
-- ``load_seq`` 
-- generalise ``annotate_from_gff()`` to ``annotate_from()`` and add support for other formats. ``annotate_from()`` is a method on sequences and alignments. 
+
+- generalise ``annotate_from_gff()`` to ``annotate_from()`` and add support for other formats.
+- Need the ability to add to an existing ``AnnotationDb``. For example, a user could want to include annotations from more than one gff3 file on the single sequence, perhaps by calling ``annotate_from_gff()`` with different files on the same sequence, in which case the annotations would need to be combined. Alternately there could be a table for each. 
 - ``add_feature()`` should be generalised for both sequence and alignment. It will return an annotation instance as well as add the annotation to the appropriate AnnotationDb. The annotation instance returned will have the same functionalities as the current version. 
 - The attribute ``sequence.annotations`` needs to be converted into a property so it can be deprecated and removed.
 - Need to have the ability to save an ``AnnotationDb`` to disk in native format.
@@ -389,6 +401,7 @@ We will provide the most reliable experience if the db is immutable. But it can'
 
 1. storing user custom annotations necessitates that we enable some capacity to write
 2. saving a subset of a db (and supporting "offsetting" all location values in the stored db).
+3. Using ``annotate_from_gff()``, a user could want to include annotations from more than one gff3 file on the single sequence, in which case the annotations would need to be added to existing table then merged. (?) 
 
 So I think that any operations that would modify a db (other than point (1)) should return a new instance.
 
