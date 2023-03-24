@@ -34,7 +34,7 @@ Usage examples and design implications
 Loading data
 ============
 
-Loading a Genbank file with a single sequence
+Loading a single sequence Genbank file
 ---------------------------------------------
 
 As it is loading a Genbank file, the function automatically creates the db instance and binds it to the returned sequence. Accessing the ``.AnnotationDb`` attribute displays a representation of the bound annotations.
@@ -48,10 +48,10 @@ As it is loading a Genbank file, the function automatically creates the db insta
 
 Under the hood, the ``load_seq`` function is creating a ``GenbankAnnotationDb`` instance (determined by the suffix of the file provided) and binds it to the ``seq`` instance. 
 
-Loading a single sequence fasta file with an associated gff3 annotations file
+Loading a single sequence FASTA file with an associated gff3 annotation file
 -----------------------------------------------------------------------------
 
-For a fasta file and gff3 annotation file where there is an exact match between sequence name, the data can be loaded as such:
+For a pair of FASTA and gff3 annotation files where there is an exact match between the sequence name in the FASTA file and (a) seqid in the gff3 file, the data can be loaded as such:
 
 .. code-block:: python
     
