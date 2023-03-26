@@ -219,11 +219,6 @@ Querying annotations on a sequence
 Using ``get_annotations_matching`` will query the corresponding ``AnnotationDb`` attached to the bound sequences, and construct an annotation object. 
 
 .. code-block:: python
-
-    from cogent3 import DNA   
-  
-    seq = DNA.make_seq(seq="TTCGGCGCG", name="seq")
-    seq.add_feature("cpgsite", "cpg", [(2,9)])
     
     cpgsite2 = seq.get_annotations_matching("cpgsite")
     cpgsite2
@@ -233,24 +228,19 @@ Using ``get_annotations_matching`` will query the corresponding ``AnnotationDb``
 Querying annotations on an annotation!
 -------------------------------------
 
-Some annotations are related to other annotations. For example, gene > transcripts > cds > exons. These will be one too many (although exons <-> transcript can be ultimately many to many due to alternate splicing).
-
-One natural query is to get the CDS for the largest transcript of a gene. This use case suggests that features need to have both the sequence they apply to as an attribute **and** the database they originated from. Assuming we have loaded the sequence and it's annotations, we could solve this problem as
+Some annotations are related to other annotations. For example, gene > transcripts > cds > exons. We define such annotations as "children" of the current annotation.
 
 .. code-block:: python
 
     brca1 = seq.get_annotations_matching(name="BRCA1")
     # pick the longest as the canonical
-    canonical = max(brca1.get_annotations_matching(biotype="transcript"), key=lambda x: len(x))[0]
-    cds = canonical.get_annotations_matching(biotype="CDS")[0]
+    cds = list(brca1.get_children())
+    cds
+	# [..., ...]
 
-Under the hood, the implementation on the `Annotatable` instance needs to be using the ``<annotation instance>.name`` and location for querying the original database.
+This is achieved by the ``brca1`` instance querying the annotation db for features that have the ``brca1`` feature as a parent.
 
-A great test case for this would be a ``gff3`` data file from Ensembl as those are quite rich in terms of the extended attributes field.
-
-.. note::
-
-    The above makes me think there's value in the ``AnnotationDb`` being able to be used as a standalone object. For example, I could design a sampling strategy based on the properties of the annotations alone.
+.. note:: The best data origins for this are ``gff3`` data files.
 
 Querying an alignment for annotations on the alignment
 ------------------------------------------------------
@@ -361,6 +351,9 @@ Questions:
 Features to address
 *******************
 
+- if a ``Sequence`` queries a bound db for a feature, the offset of ``Sequence`` relative to the raw sequence is required for correctly querying the data base. This offset is then required for modifying the returned result so the constructed ``Annotation`` instance has ``Sequence`` coordinates. *Not sure where these responsibilities lie.*
+
+
 - generalise ``annotate_from_gff()`` to ``annotate_from()`` and add support for other formats.
 - Need the ability to add to an existing ``AnnotationDb``. For example, a user could want to include annotations from more than one gff3 file on the single sequence, perhaps by calling ``annotate_from_gff()`` with different files on the same sequence, in which case the annotations would need to be combined. Alternately there could be a table for each. 
 - ``add_feature()`` should be generalised for both sequence and alignment. It will return an annotation instance as well as add the annotation to the appropriate AnnotationDb. The annotation instance returned will have the same functionalities as the current version. 
@@ -372,82 +365,67 @@ Features to address
 - ``AnnotationDb`` needs to support features that are created by a user to be saved in a separate table. 
 - ``AnnotationDb`` needs to support features on alignments  to be added to yet another table
 
-******************************************
-Design issues to consider for AnnotationDb
-******************************************
+******************************
+Implementation of AnnotationDb
+******************************
 
-The database should record when it was created, from what and by who. For example, if it was created in part from reading a file on disk it should record that path in a metadata table.
+.. todo:: The database should record when it was created, from what and by who. For example, if it was created in part from reading a file on disk it should record that path in a metadata table.
 
-Db returns records as primitive types
-=====================================
+Db can be used standalone -- queries return records as primitive types
+======================================================================
 
-I think we should treat the db as providing access to the primitive types only. In other words, ``Features`` are objects that link a sequence and a database. But if a user just works on the database, they should be getting/setting primitive python types. For example
+I think we should treat the db as providing access to the primitive types only. In other words, an ``Annotation`` is an object that links a sequence and a database. But if a user just works on the database, they should be getting primitive python types. For example
 
 .. code-block:: python
     
     db = load_annotations(path)
     genes = list(db.get_matching_records(biotype="gene"))
-    # [{"id": .., }]
+    # [{"name": .., }]
 
-But multi-row records should have their coordinates combined
-------------------------------------------------------------
+Multi-row records have their coordinates combined
+-------------------------------------------------
 
 .. code-block:: python
     
     db = load_annotations(path)
     cds = list(db.get_matching_records(unique_id="ENSG.."))
-    # [{"id": .., "spans": [(x, y),...]}]
+    # [{"name": .., "spans": [(x, y),...]}]
 
 Db mutability
 =============
 
-We will provide the most reliable experience if the db is immutable. But it can't be since we have decided that we will support
+Databases are mutable because we allow users to write records. They also need to be mutable to support dropping records as a precursor to serialisation.
 
-1. storing user custom annotations necessitates that we enable some capacity to write
-2. saving a subset of a db (and supporting "offsetting" all location values in the stored db).
-3. Using ``annotate_from_gff()``, a user could want to include annotations from more than one gff3 file on the single sequence, in which case the annotations would need to be added to existing table then merged. (?) 
+Deleting records based on spans
+-------------------------------
 
-So I think that any operations that would modify a db (other than point (1)) should return a new instance.
+The ``negate`` argument means records that do not match the condition are deleted.
+
+.. code-block:: python
+    
+    db.delete_records(start=23, end=500, negate=True, partial=True)
+
+.. todo:: Supporting negate may be delete_specific
+
+Deleting records based on matches to a attribute query
+------------------------------------------------------
+
+.. code-block:: python
+    
+    db.delete_records(xattr="protein_coding", negate=True)
+
+would delete all records do not have ``protein_coding`` in the extended atributes field.
 
 Db serialisation
 ================
 
-Aside from the native SQLite binary, users almost always look for a conversion into some type/format that they understand. For example, converting a db into a ``dict``, or saving a db as a tab-delimited plain text file. We should support this...
-
-We should also add ``to_dict()`` and ``to_json()`` methods. These will allow hooking into the standard ``cogent3`` object serialisation infrastructure.
-
-User versus provider tables
-===========================
-
-The format of the table for data from a GenBank file will be different to that of the data from a Gff file. These will also be different to that from a user.
-
-Provide support for making a user table
----------------------------------------
-
-For a developer writing their own special class, we could provide the table config plus the methods for inserting and retrieving records. This could be done via a mixin class that relies on the existence of a method for creating tables and another for executing SQL queries.
+We initially limit this to be based on python primitives, e.g. python types that can be serialised as json. If a user has loaded all of human chromosome 1 and slices down to a megabase subset, when they serialise only the annotations within the instance interval should be stored.
 
 .. code-block:: python
     
-    class UserAnnotationsMixin:
-        def _make_table(self):
-            # isalign is a bool indicating if the annotation is in alignment coordinates
-            columns = {"biotype": "TEXT", "unique_id": "TEXT", "parent_id": "TEXT", "spans": "BLOB", "seqname": "TEXT", "isalign": "INT"}
-            self._create_table("user_table", columns)
-        
-        def add_user_annotation(self, ...):
-            self._make_table()
-            self.add_annotation(table_name="user_table", ...)
-        
-        def get_user_annotations_matching(self, biotype=None, ...) -> dict:
-            for record in self.annotations_matching(table_name="user_table", ...):
-                # convert into a dict
-                # deserialise the spans
-                yield record
+    seq = chrom[1_000_000: 2_000_000]
+	seq.load_annotations_from_gff("path/to.gff3")
+	seq.to_json(include_annotations=True)  # the default is to not include? or should it be the other way
 
+The ``to_dict()`` and ``to_json()`` methods allow hooking into the standard ``cogent3`` object serialisation infrastructure.
 
-Other features of the `AnnotationDb`
-------------------------------------
-
-- ``del_annotations_matching(<standard args to these methods>, negate=False)``, support all records matching, or all records not matching
-- ``get_children(unique_id)``, as the name implies
-- ``get_parent(unique_id)``, as the name implies
